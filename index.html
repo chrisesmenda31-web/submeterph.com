@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubmeterPH | Electricity Sub-meter Bill & Appliance Kuryente Calculator</title>
+  <meta name="description" content="Libreng Sub-meter Electricity Bill Calculator at Appliance Kuryente Estimator sa Pilipinas." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7imqE8L3RleHQ+PC9zdmc+">
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+  <header class="bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-6 flex items-center justify-between">
+      <div>
+        <span class="bg-orange-900/40 text-orange-50 text-xs font-semibold px-2.5 py-1 rounded-full uppercase">Updated Dec 2026 Rate</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">⚡ SubmeterPH</h1>
+        <p class="text-orange-100 text-sm mt-1">Electricity Sub-meter Bill Calculator & Appliance Estimator</p>
+      </div>
+      <a href="#how-to-use" class="hidden sm:inline-block text-xs bg-white/15 hover:bg-white/25 px-3 py-2 rounded-lg font-semibold">Paano Gamitin?</a>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6 flex-grow w-full">
+    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <label for="globalRate" class="block text-sm font-bold text-slate-800">Rate per kWh (₱)</label>
+          <p class="text-xs text-slate-500">Default: ₱15.59/kWh. Puwedeng palitan base sa bill mo.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative">
+            <span class="absolute left-3 top-2 text-slate-500 font-bold">₱</span>
+            <input type="number" id="globalRate" value="15.59" step="0.01" min="0" class="pl-7 pr-3 py-2 w-32 border border-slate-300 rounded-lg font-bold text-slate-900" />
+          </div>
+          <button onclick="toggleRateHelper()" class="text-xs bg-slate-100 hover:bg-slate-200 font-semibold px-3 py-2.5 rounded-lg border">Auto-Compute</button>
+        </div>
+      </div>
+      <div id="rateHelperBox" class="hidden mt-4 pt-4 border-t bg-orange-50 p-3 rounded-lg">
+        <p class="text-xs font-semibold text-orange-900 mb-2">I-type ang nakalagay sa main electric bill mo:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="number" id="billTotalPesos" placeholder="Total Bill (₱)" class="px-3 py-1.5 text-sm border rounded-md bg-white" oninput="autoComputeRate()" />
+          <input type="number" id="billTotalKwh" placeholder="Total kWh" class="px-3 py-1.5 text-sm border rounded-md bg-white" oninput="autoComputeRate()" />
+          <p class="text-xs text-slate-600 self-center">Computed: <strong id="computedRatePreview" class="text-orange-700">₱0.00/kWh</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-2 bg-slate-200 p-1 rounded-xl">
+      <button id="tabBtnSubmeter" onclick="switchTab('submeter')" class="py-2.5 text-sm font-bold rounded-lg bg-white text-orange-600 shadow-sm">🏠 Sub-meter Calculator</button>
+      <button id="tabBtnAppliance" onclick="switchTab('appliance')" class="py-2.5 text-sm font-bold rounded-lg text-slate-600">🔌 Appliance Estimator</button>
+    </div>
+
+    <section id="tabSubmeter" class="space-y-4">
+      <div class="bg-white p-5 rounded-xl shadow-sm border space-y-3">
+        <h2 class="text-lg font-bold">Sub-meter Bill Calculator</h2>
+        <input type="text" id="tenantName" placeholder="Pangalan ng Tenant / Kwarto (hal. Room 2)" oninput="calculateSubmeter()" class="w-full px-3 py-2 border rounded-lg text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <input type="number" id="prevReading" placeholder="Previous Reading" oninput="calculateSubmeter()" class="px-3 py-2 border rounded-lg text-sm font-semibold" />
+          <input type="number" id="currReading" placeholder="Present Reading" oninput="calculateSubmeter()" class="px-3 py-2 border rounded-lg text-sm font-semibold" />
+        </div>
+        <p id="submeterError" class="hidden text-xs text-red-600 font-semibold">⚠️ Dapat mas mataas ang Present Reading sa Previous Reading.</p>
+
+        <div id="receiptCard" class="bg-slate-900 text-white p-5 rounded-xl space-y-2">
+          <div class="flex justify-between border-b border-slate-700 pb-2">
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase">SubmeterPH Official Receipt</p>
+              <p id="receiptTenant" class="font-bold text-orange-400">Tenant / Room</p>
+            </div>
+            <span id="receiptDate" class="text-xs text-slate-400"></span>
+          </div>
+          <div class="text-sm space-y-1 text-slate-300">
+            <div class="flex justify-between"><span>Previous:</span><span id="receiptPrev">0 kWh</span></div>
+            <div class="flex justify-between"><span>Present:</span><span id="receiptCurr">0 kWh</span></div>
+            <div class="flex justify-between"><span>Konsumo:</span><span id="receiptKwh" class="font-bold text-white">0 kWh</span></div>
+            <div class="flex justify-between"><span>Rate:</span><span id="receiptRate">₱15.59</span></div>
+          </div>
+          <div class="border-t border-slate-700 pt-2 flex justify-between items-center">
+            <span class="text-xs text-slate-400">TOTAL BABAYARAN:</span>
+            <span id="receiptTotal" class="text-2xl font-extrabold text-orange-400">₱0.00</span>
+          </div>
+          <p class="text-[10px] text-slate-500 text-right pt-1">submeterph.com</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="copySubmeterBreakdown()" id="copyBtn" class="bg-emerald-600 text-white font-bold py-2.5 rounded-lg text-sm">📋 Copy Text</button>
+          <button onclick="downloadReceiptImage()" id="downloadBtn" class="bg-blue-600 text-white font-bold py-2.5 rounded-lg text-sm">🖼️ Save PNG</button>
+        </div>
+      </div>
+    </section>
+    <section id="tabAppliance" class="hidden space-y-4">
+      <div class="bg-white p-5 rounded-xl shadow-sm border space-y-3">
+        <h2 class="text-lg font-bold">Magkano ang Kuryente ng Gamit Mo?</h2>
+        <select id="appliancePreset" onchange="applyPreset()" class="w-full px-3 py-2.5 border rounded-lg text-sm bg-white">
+          <option value="65|Electric Fan (Stand Fan)">Electric Fan - Stand Fan (~65W)</option>
+          <option value="450|1.0 HP Inverter Aircon">1.0 HP Inverter Aircon - Avg (~450W)</option>
+          <option value="900|1.0 HP Non-Inverter Aircon">1.0 HP Non-Inverter Aircon (~900W)</option>
+          <option value="680|1.5 HP Inverter Aircon">1.5 HP Inverter Aircon - Avg (~680W)</option>
+          <option value="120|Inverter Refrigerator">Inverter Refrigerator - Avg (~120W)</option>
+          <option value="300|Gaming PC / WFH Setup">Gaming PC / WFH Setup (~300W)</option>
+          <option value="65|Laptop + Monitor">Laptop + Monitor (~65W)</option>
+          <option value="100|LED Smart TV">LED Smart TV (~100W)</option>
+          <option value="1800|Induction Cooker">Induction Cooker (~1,800W)</option>
+          <option value="600|Rice Cooker">Rice Cooker (~600W)</option>
+          <option value="custom|Custom Appliance">-- Custom Watts --</option>
+        </select>
+
+        <div class="grid grid-cols-2 gap-3">
+          <input type="text" id="applianceName" value="Electric Fan (Stand Fan)" placeholder="Pangalan" class="px-3 py-2 border rounded-lg text-sm" />
+          <input type="number" id="applianceWatts" value="65" placeholder="Watts (W)" class="px-3 py-2 border rounded-lg text-sm font-semibold" />
+          <input type="number" id="applianceHours" value="8" step="0.5" placeholder="Oras/day" class="px-3 py-2 border rounded-lg text-sm font-semibold" />
+          <input type="number" id="applianceDays" value="30" placeholder="Araw/buwan" class="px-3 py-2 border rounded-lg text-sm font-semibold" />
+        </div>
+
+        <button onclick="addAppliance()" class="w-full bg-orange-600 text-white font-bold py-2.5 rounded-lg">+ Idagdag sa Listahan</button>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl shadow-sm border">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold">Estimated Gastos</h3>
+          <button onclick="clearAppliances()" class="text-xs text-red-600 font-semibold">I-clear Lahat</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center bg-orange-50 border border-orange-200 p-3 rounded-xl mb-4">
+          <div><p class="text-[11px] text-slate-500">Per Oras</p><p id="totalHourly" class="font-extrabold">₱0.00</p></div>
+          <div class="border-x border-orange-200"><p class="text-[11px] text-slate-500">Per Araw</p><p id="totalDaily" class="font-extrabold text-orange-600">₱0.00</p></div>
+          <div><p class="text-[11px] text-slate-500">Per Buwan</p><p id="totalMonthly" class="font-extrabold text-orange-700">₱0.00</p></div>
+        </div>
+        <div id="applianceList" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+
+    <article id="how-to-use" class="bg-white p-5 rounded-xl shadow-sm border space-y-3 text-sm text-slate-600">
+      <h2 class="text-lg font-bold text-slate-800">📖 Paano Gamitin ang SubmeterPH?</h2>
+      <p><strong>1. Sub-meter Bill:</strong> I-check ang Rate per kWh sa itaas (o gamitin ang Auto-Compute). Ilagay ang Previous at Present Reading para makuha ang total kWh at resibo.</p>
+      <p><strong>2. Appliance Estimator:</strong> Lumipat sa Appliance Estimator tab, pumili ng gamit o ilagay ang Watts, at itakda ang oras ng paggamit bawat araw.</p>
+      <div class="bg-slate-50 p-3 rounded-lg border text-xs text-slate-700">
+        <strong>Formula:</strong> Sub-meter = (Present − Previous) × Rate | Appliance = (Watts ÷ 1,000) × Oras × Rate
+      </div>
+    </article>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-8">
+    <div class="max-w-3xl mx-auto px-4 text-center space-y-3">
+      <div class="flex justify-center gap-4 font-semibold text-slate-300">
+        <button onclick="openModal('about')" class="hover:text-orange-400">About Us</button>
+        <span>•</span>
+        <button onclick="openModal('privacy')" class="hover:text-orange-400">Privacy Policy</button>
+        <span>•</span>
+        <button onclick="openModal('terms')" class="hover:text-orange-400">Terms & Disclaimer</button>
+      </div>
+      <p>© 2026 SubmeterPH (submeterph.com). Independent calculator tool—hindi konektado o ineendorso ng Meralco o anumang utility provider.</p>
+    </div>
+  </footer>
+
+  <div id="policyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Title</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">×</button>
+      </div>
+      <div id="modalBody" class="text-sm text-slate-600 space-y-3 max-h-80 overflow-y-auto"></div>
+      <button onclick="closeModal()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg text-sm">Isara</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+let appliances = JSON.parse(localStorage.getItem('kuryente_appliances')) || [];
+
+document.getElementById('receiptDate').textContent = new Date().toLocaleDateString('en-PH', {
+  month: 'short', day: 'numeric', year: 'numeric'
+});
+
+renderAppliances();
+
+document.getElementById('globalRate').addEventListener('input', () => {
+  renderAppliances();
+  calculateSubmeter();
+});
+
+function getRate() {
+  return parseFloat(document.getElementById('globalRate').value) || 0;
+}
+
+function toggleRateHelper() {
+  document.getElementById('rateHelperBox').classList.toggle('hidden');
+}
+
+function autoComputeRate() {
+  const pesos = parseFloat(document.getElementById('billTotalPesos').value) || 0;
+  const kwh = parseFloat(document.getElementById('billTotalKwh').value) || 0;
+  if (pesos > 0 && kwh > 0) {
+    const rate = (pesos / kwh).toFixed(2);
+    document.getElementById('computedRatePreview').textContent = `₱${rate}/kWh`;
+    document.getElementById('globalRate').value = rate;
+    renderAppliances();
+    calculateSubmeter();
+  }
+}
+
+function switchTab(tab) {
+  const isApp = tab === 'appliance';
+  document.getElementById('tabAppliance').classList.toggle('hidden', !isApp);
+  document.getElementById('tabSubmeter').classList.toggle('hidden', isApp);
+  document.getElementById('tabBtnAppliance').className = isApp
+    ? 'py-2.5 text-sm font-bold rounded-lg bg-white text-orange-600 shadow-sm'
+    : 'py-2.5 text-sm font-bold rounded-lg text-slate-600';
+  document.getElementById('tabBtnSubmeter').className = !isApp
+    ? 'py-2.5 text-sm font-bold rounded-lg bg-white text-orange-600 shadow-sm'
+    : 'py-2.5 text-sm font-bold rounded-lg text-slate-600';
+}
+
+function applyPreset() {
+  const [watts, name] = document.getElementById('appliancePreset').value.split('|');
+  document.getElementById('applianceWatts').value = watts !== 'custom' ? watts : '';
+  document.getElementById('applianceName').value = watts !== 'custom' ? name : '';
+}
+
+function saveAppliances() {
+  localStorage.setItem('kuryente_appliances', JSON.stringify(appliances));
+}
+
+function addAppliance() {
+  const name = document.getElementById('applianceName').value.trim() || 'Appliance';
+  const watts = parseFloat(document.getElementById('applianceWatts').value) || 0;
+  const hours = parseFloat(document.getElementById('applianceHours').value) || 0;
+  const days = parseFloat(document.getElementById('applianceDays').value) || 30;
+  if (watts <= 0 || hours <= 0) return alert('Ilagay ang tamang Watts at Oras.');
+  appliances.push({ id: Date.now(), name, watts, hours, days });
+  saveAppliances();
+  renderAppliances();
+}
+
+function removeAppliance(id) {
+  appliances = appliances.filter(item => item.id !== id);
+  saveAppliances();
+  renderAppliances();
+}
+
+function clearAppliances() {
+  appliances = [];
+  saveAppliances();
+  renderAppliances();
+}
+
+function formatPeso(num) {
+  return '₱' + num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function renderAppliances() {
+  const rate = getRate();
+  const listEl = document.getElementById('applianceList');
+
+  if (appliances.length === 0) {
+    listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Wala pang appliance sa listahan.</p>';
+    document.getElementById('totalHourly').textContent = '₱0.00';
+    document.getElementById('totalDaily').textContent = '₱0.00';
+    document.getElementById('totalMonthly').textContent = '₱0.00';
+    return;
+  }
+
+  let sumHourly = 0, sumDaily = 0, sumMonthly = 0;
+
+  listEl.innerHTML = appliances.map(item => {
+    const hourly = (item.watts / 1000) * rate;
+    const daily = hourly * item.hours;
+    const monthly = daily * item.days;
+    sumHourly += hourly;
+    sumDaily += daily;
+    sumMonthly += monthly;
+
+    return `
+      <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border">
+        <div>
+          <p class="font-bold text-slate-800">${item.name}</p>
+          <p class="text-xs text-slate-500">${item.watts}W • ${item.hours}h/day • ${item.days}d/mo</p>
+        </div>
+        <div class="flex items-center gap-3 text-right">
+          <div>
+            <p class="font-extrabold text-orange-600">${formatPeso(monthly)}/mo</p>
+            <p class="text-[11px] text-slate-500">${formatPeso(daily)}/day</p>
+          </div>
+          <button onclick="removeAppliance(${item.id})" class="text-slate-400 hover:text-red-600 font-bold">×</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('totalHourly').textContent = formatPeso(sumHourly);
+  document.getElementById('totalDaily').textContent = formatPeso(sumDaily);
+  document.getElementById('totalMonthly').textContent = formatPeso(sumMonthly);
+}
+
+function calculateSubmeter() {
+  const tenant = document.getElementById('tenantName').value.trim() || 'Tenant / Room';
+  const prev = parseFloat(document.getElementById('prevReading').value) || 0;
+  const curr = parseFloat(document.getElementById('currReading').value) || 0;
+  const rate = getRate();
+
+  document.getElementById('receiptTenant').textContent = tenant;
+  document.getElementById('receiptPrev').textContent = `${prev} kWh`;
+  document.getElementById('receiptCurr').textContent = `${curr} kWh`;
+  document.getElementById('receiptRate').textContent = formatPeso(rate);
+
+  const errEl = document.getElementById('submeterError');
+  if (curr > 0 && curr < prev) {
+    errEl.classList.remove('hidden');
+    document.getElementById('receiptKwh').textContent = '0 kWh';
+    document.getElementById('receiptTotal').textContent = '₱0.00';
+    return;
+  }
+  errEl.classList.add('hidden');
+
+  const consumed = Math.max(0, curr - prev);
+  document.getElementById('receiptKwh').textContent = `${consumed.toFixed(2)} kWh`;
+  document.getElementById('receiptTotal').textContent = formatPeso(consumed * rate);
+}
+
+function copySubmeterBreakdown() {
+  const text = `⚡ ELECTRICITY SUB-METER BILL ⚡\n` +
+    `👤 ${document.getElementById('receiptTenant').textContent}\n` +
+    `• Previous: ${document.getElementById('receiptPrev').textContent}\n` +
+    `• Present: ${document.getElementById('receiptCurr').textContent}\n` +
+    `• Konsumo: ${document.getElementById('receiptKwh').textContent}\n` +
+    `• Rate: ${document.getElementById('receiptRate').textContent}\n` +
+    `💰 TOTAL: ${document.getElementById('receiptTotal').textContent}\n` +
+    `via submeterph.com`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ Na-copy na!';
+    setTimeout(() => btn.textContent = '📋 Copy Text', 2000);
+  });
+}
+
+function downloadReceiptImage() {
+  const card = document.getElementById('receiptCard');
+  html2canvas(card, { scale: 2, backgroundColor: '#0f172a' }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `SubmeterPH-Bill-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+const policies = {
+  about: {
+    title: 'About SubmeterPH',
+    body: `<p>Ang <strong>SubmeterPH</strong> ay isang libreng online utility tool para tulungan ang mga landlords, tenants, at homeowners sa Pilipinas na mabilis na ma-compute ang sub-meter electricity bill at konsumo ng appliances.</p>`
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    body: `<p><strong>1. Data Collection:</strong> Hindi kami nagse-save ng iyong personal na impormasyon o meter readings sa aming server. Lahat ng kalkulasyon ay ginagawa sa iyong browser lamang.</p>
+           <p><strong>2. Cookies & Ads:</strong> Maaaring gumamit ang site na ito ng third-party analytics at advertising partners (tulad ng Google AdSense) na gumagamit ng cookies upang magpakita ng relevant ads.</p>`
+  },
+  terms: {
+    title: 'Terms & Disclaimer',
+    body: `<p><strong>1. Estimate Only:</strong> Ang mga resulta ay para sa reference at budgeting purposes lamang. Maaaring mag-iba ang aktwal na bill dahil sa system loss, generation charge, VAT, o meter calibration.</p>
+           <p><strong>2. Non-Affiliation:</strong> Ang SubmeterPH ay hindi konektado o ineendorso ng Meralco o anumang electric utility provider.</p>`
+  }
+};
+
+function openModal(type) {
+  document.getElementById('modalTitle').textContent = policies[type].title;
+  document.getElementById('modalBody').innerHTML = policies[type].body;
+  document.getElementById('policyModal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('policyModal').classList.add('hidden');
+}
