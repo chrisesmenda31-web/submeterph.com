@@ -28,6 +28,8 @@ function autoComputeRate() {
     document.getElementById('globalRate').value = rate;
     renderAppliances();
     calculateSubmeter();
+  } else {
+    document.getElementById('computedRatePreview').textContent = '₱0.00/kWh';
   }
 }
 
@@ -35,12 +37,8 @@ function switchTab(tab) {
   const isApp = tab === 'appliance';
   document.getElementById('tabAppliance').classList.toggle('hidden', !isApp);
   document.getElementById('tabSubmeter').classList.toggle('hidden', isApp);
-  document.getElementById('tabBtnAppliance').className = isApp
-    ? 'py-2.5 text-sm font-bold rounded-lg bg-amber-500 text-slate-950 shadow-sm transition'
-    : 'py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-white transition';
-  document.getElementById('tabBtnSubmeter').className = !isApp
-    ? 'py-2.5 text-sm font-bold rounded-lg bg-amber-500 text-slate-950 shadow-sm transition'
-    : 'py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-white transition';
+  document.getElementById('tabBtnAppliance').classList.toggle('active', isApp);
+  document.getElementById('tabBtnSubmeter').classList.toggle('active', !isApp);
 }
 
 function applyPreset() {
@@ -79,12 +77,13 @@ function clearAppliances() {
 function formatPeso(num) {
   return '₱' + num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
 function renderAppliances() {
   const rate = getRate();
   const listEl = document.getElementById('applianceList');
 
   if (appliances.length === 0) {
-    listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Wala pang appliance sa listahan.</p>';
+    listEl.innerHTML = '<p class="hint" style="text-align:center; padding: 14px 0;">Wala pang appliance sa listahan.</p>';
     document.getElementById('totalHourly').textContent = '₱0.00';
     document.getElementById('totalDaily').textContent = '₱0.00';
     document.getElementById('totalMonthly').textContent = '₱0.00';
@@ -102,17 +101,17 @@ function renderAppliances() {
     sumMonthly += monthly;
 
     return `
-      <div class="flex items-center justify-between p-3 bg-slate-950 rounded-lg border border-slate-800">
+      <div class="app-item">
         <div>
-          <p class="font-bold text-slate-100">${item.name}</p>
-          <p class="text-xs text-slate-400">${item.watts}W • ${item.hours}h/day • ${item.days}d/mo</p>
+          <p class="app-item-name">${item.name}</p>
+          <p class="hint">${item.watts}W • ${item.hours}h/day • ${item.days}d/mo</p>
         </div>
-        <div class="flex items-center gap-3 text-right">
+        <div class="app-item-right">
           <div>
-            <p class="font-extrabold text-amber-400">${formatPeso(monthly)}/mo</p>
-            <p class="text-[11px] text-slate-400">${formatPeso(daily)}/day</p>
+            <p class="app-item-cost">${formatPeso(monthly)}/mo</p>
+            <p class="hint">${formatPeso(daily)}/day</p>
           </div>
-          <button onclick="removeAppliance(${item.id})" class="text-slate-500 hover:text-rose-400 font-bold text-lg px-1 transition">×</button>
+          <button type="button" onclick="removeAppliance(${item.id})" class="remove-btn">×</button>
         </div>
       </div>`;
   }).join('');
@@ -165,8 +164,11 @@ function copySubmeterBreakdown() {
 }
 
 function downloadReceiptImage() {
+  if (typeof html2canvas === 'undefined') {
+    return alert('Naglo-load pa ang image generator. Siguraduhing may internet at subukan ulit.');
+  }
   const card = document.getElementById('receiptCard');
-  html2canvas(card, { scale: 2, backgroundColor: '#020617' }).then(canvas => {
+  html2canvas(card, { scale: 2, backgroundColor: '#111317' }).then(canvas => {
     const link = document.createElement('a');
     link.download = `SubmeterPH-Bill-${Date.now()}.png`;
     link.href = canvas.toDataURL('image/png');
@@ -177,17 +179,17 @@ function downloadReceiptImage() {
 const policies = {
   about: {
     title: 'About SubmeterPH',
-    body: `<p>Ang <strong class="text-amber-400">SubmeterPH</strong> ay isang libreng online utility tool para tulungan ang mga landlords, tenants, at homeowners sa Pilipinas na mabilis na ma-compute ang sub-meter electricity bill at konsumo ng appliances.</p>`
+    body: `<p>Ang <strong class="accent">SubmeterPH</strong> ay isang libreng online utility tool para tulungan ang mga landlords, tenants, at homeowners sa Pilipinas na mabilis na ma-compute ang sub-meter electricity bill at konsumo ng appliances.</p>`
   },
   privacy: {
     title: 'Privacy Policy',
-    body: `<p><strong class="text-amber-400">1. Data Collection:</strong> Hindi kami nagse-save ng iyong personal na impormasyon o meter readings sa aming server. Lahat ng kalkulasyon ay ginagawa sa iyong browser lamang.</p>
-           <p><strong class="text-amber-400">2. Cookies & Ads:</strong> Maaaring gumamit ang site na ito ng third-party analytics at advertising partners (tulad ng Google AdSense) na gumagamit ng cookies upang magpakita ng relevant ads.</p>`
+    body: `<p><strong class="accent">1. Data Collection:</strong> Hindi kami nagse-save ng iyong personal na impormasyon o meter readings sa aming server. Lahat ng kalkulasyon ay ginagawa sa iyong browser lamang.</p>
+           <p><strong class="accent">2. Cookies & Ads:</strong> Maaaring gumamit ang site na ito ng third-party analytics at advertising partners (tulad ng Google AdSense) na gumagamit ng cookies upang magpakita ng relevant ads.</p>`
   },
   terms: {
     title: 'Terms & Disclaimer',
-    body: `<p><strong class="text-amber-400">1. Estimate Only:</strong> Ang mga resulta ay para sa reference at budgeting purposes lamang. Maaaring mag-iba ang aktwal na bill dahil sa system loss, generation charge, VAT, o meter calibration.</p>
-           <p><strong class="text-amber-400">2. Non-Affiliation:</strong> Ang SubmeterPH ay hindi konektado o ineendorso ng Meralco o anumang electric utility provider.</p>`
+    body: `<p><strong class="accent">1. Estimate Only:</strong> Ang mga resulta ay para sa reference at budgeting purposes lamang. Maaaring mag-iba ang aktwal na bill dahil sa system loss, generation charge, VAT, o meter calibration.</p>
+           <p><strong class="accent">2. Non-Affiliation:</strong> Ang SubmeterPH ay hindi konektado o ineendorso ng Meralco o anumang electric utility provider.</p>`
   }
 };
 
