@@ -6,160 +6,167 @@
   <title>SubmeterPH | Electricity Sub-meter Bill & Appliance Kuryente Calculator</title>
   <meta name="description" content="Libreng Sub-meter Electricity Bill Calculator at Appliance Kuryente Estimator sa Pilipinas." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7imqE8L3RleHQ+PC9zdmc+">
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://cloudflare.com"></script>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cloudflare.com" defer></script>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased flex flex-col min-h-screen">
+<body>
 
-  <header class="bg-slate-900 border-b border-slate-800 shadow-lg">
-    <div class="max-w-3xl mx-auto px-4 py-6 flex items-center justify-between">
-      <div>
-        <span class="bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wide">Updated Dec 2026 Rate</span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold mt-2 text-white">⚡ Submeter<span class="text-amber-400">PH</span></h1>
-        <p class="text-slate-400 text-sm mt-1">Electricity Sub-meter Bill Calculator & Appliance Estimator</p>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="badge-row">
+        <span class="badge">Updated Dec 2026 Rate</span>
+        <a href="#how-to-use" class="link-btn">Paano Gamitin?</a>
       </div>
-      <a href="#how-to-use" class="hidden sm:inline-block text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-3 py-2 rounded-lg font-semibold transition">Paano Gamitin?</a>
-    </div>
-  </header>
+      <h1 class="main-title">⚡ SubmeterPH</h1>
+      <p class="subtitle">Electricity Sub-meter Bill Calculator & Appliance Estimator</p>
+    </header>
 
-  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6 flex-grow w-full">
-    <section class="bg-slate-900 p-4 rounded-xl shadow-md border border-slate-800">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <label for="globalRate" class="block text-sm font-bold text-slate-100">Rate per kWh (₱)</label>
-          <p class="text-xs text-slate-400">Default: ₱15.59/kWh. Puwedeng palitan base sa bill mo.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="relative">
-            <span class="absolute left-3 top-2 text-amber-400 font-bold">₱</span>
-            <input type="number" id="globalRate" value="15.59" step="0.01" min="0" class="pl-7 pr-3 py-2 w-32 bg-slate-950 border border-slate-700 rounded-lg font-bold text-white focus:outline-none focus:border-amber-500" />
+    <main class="app-main">
+      <!-- Rate Section -->
+      <section class="card">
+        <div class="rate-row">
+          <div>
+            <label for="globalRate" class="label-bold">Rate per kWh (₱)</label>
+            <p class="hint">Default: ₱15.59/kWh. Puwedeng palitan base sa bill mo.</p>
           </div>
-          <button onclick="toggleRateHelper()" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold px-3 py-2.5 rounded-lg border border-slate-700 transition">Auto-Compute</button>
-        </div>
-      </div>
-      <div id="rateHelperBox" class="hidden mt-4 pt-4 border-t border-slate-800 bg-slate-950/70 p-3 rounded-lg">
-        <p class="text-xs font-semibold text-amber-400 mb-2">I-type ang nakalagay sa main electric bill mo:</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input type="number" id="billTotalPesos" placeholder="Total Bill (₱)" class="px-3 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded-md text-white focus:outline-none focus:border-amber-500" oninput="autoComputeRate()" />
-          <input type="number" id="billTotalKwh" placeholder="Total kWh" class="px-3 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded-md text-white focus:outline-none focus:border-amber-500" oninput="autoComputeRate()" />
-          <p class="text-xs text-slate-400 self-center">Computed: <strong id="computedRatePreview" class="text-amber-400">₱0.00/kWh</strong></p>
-        </div>
-      </div>
-    </section>
-
-    <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
-      <button id="tabBtnSubmeter" onclick="switchTab('submeter')" class="py-2.5 text-sm font-bold rounded-lg bg-amber-500 text-slate-950 shadow-sm transition">🏠 Sub-meter Calculator</button>
-      <button id="tabBtnAppliance" onclick="switchTab('appliance')" class="py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-white transition">🔌 Appliance Estimator</button>
-    </div>
-    <section id="tabSubmeter" class="space-y-4">
-      <div class="bg-slate-900 p-5 rounded-xl shadow-md border border-slate-800 space-y-3">
-        <h2 class="text-lg font-bold text-white">Sub-meter Bill Calculator</h2>
-        <input type="text" id="tenantName" placeholder="Pangalan ng Tenant / Kwarto (hal. Room 2)" oninput="calculateSubmeter()" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
-        <div class="grid grid-cols-2 gap-3">
-          <input type="number" id="prevReading" placeholder="Previous Reading" oninput="calculateSubmeter()" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
-          <input type="number" id="currReading" placeholder="Present Reading" oninput="calculateSubmeter()" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
-        </div>
-        <p id="submeterError" class="hidden text-xs text-rose-400 font-semibold">⚠️ Dapat mas mataas ang Present Reading sa Previous Reading.</p>
-
-        <div id="receiptCard" class="bg-slate-950 text-white p-5 rounded-xl space-y-2 border border-slate-800 shadow-inner">
-          <div class="flex justify-between border-b border-slate-800 pb-2">
-            <div>
-              <p class="text-[10px] text-slate-400 uppercase tracking-wider">SubmeterPH Official Receipt</p>
-              <p id="receiptTenant" class="font-bold text-amber-400">Tenant / Room</p>
+          <div class="rate-controls">
+            <div class="input-prefix-wrap">
+              <span class="prefix">₱</span>
+              <input type="number" id="globalRate" value="15.59" step="0.01" min="0" class="input-field input-rate" />
             </div>
-            <span id="receiptDate" class="text-xs text-slate-400"></span>
+            <button type="button" onclick="toggleRateHelper()" class="btn btn-secondary">Auto-Compute</button>
           </div>
-          <div class="text-sm space-y-1 text-slate-300">
-            <div class="flex justify-between"><span>Previous:</span><span id="receiptPrev">0 kWh</span></div>
-            <div class="flex justify-between"><span>Present:</span><span id="receiptCurr">0 kWh</span></div>
-            <div class="flex justify-between"><span>Konsumo:</span><span id="receiptKwh" class="font-bold text-white">0 kWh</span></div>
-            <div class="flex justify-between"><span>Rate:</span><span id="receiptRate">₱15.59</span></div>
+        </div>
+
+        <div id="rateHelperBox" class="helper-box hidden">
+          <p class="helper-title">I-type ang nakalagay sa main electric bill mo:</p>
+          <div class="grid-3">
+            <input type="number" id="billTotalPesos" placeholder="Total Bill (₱)" class="input-field" oninput="autoComputeRate()" />
+            <input type="number" id="billTotalKwh" placeholder="Total kWh" class="input-field" oninput="autoComputeRate()" />
+            <p class="computed-text">Computed: <strong id="computedRatePreview">₱0.00/kWh</strong></p>
           </div>
-          <div class="border-t border-slate-800 pt-2 flex justify-between items-center">
-            <span class="text-xs text-slate-400">TOTAL BABAYARAN:</span>
-            <span id="receiptTotal" class="text-2xl font-extrabold text-amber-400">₱0.00</span>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <div class="tab-bar">
+        <button type="button" id="tabBtnSubmeter" onclick="switchTab('submeter')" class="tab-btn active">🏠 Sub-meter Calculator</button>
+        <button type="button" id="tabBtnAppliance" onclick="switchTab('appliance')" class="tab-btn">🔌 Appliance Estimator</button>
+      </div>
+
+      <!-- Tab 1: Submeter -->
+      <section id="tabSubmeter" class="section-stack">
+        <div class="card section-stack">
+          <h2 class="section-title">1. Sub-meter Bill Calculator</h2>
+          <input type="text" id="tenantName" placeholder="Pangalan ng Tenant / Kwarto (hal. Room 2)" oninput="calculateSubmeter()" class="input-field" />
+          <div class="grid-2">
+            <input type="number" id="prevReading" placeholder="Previous Reading" oninput="calculateSubmeter()" class="input-field" />
+            <input type="number" id="currReading" placeholder="Present Reading" oninput="calculateSubmeter()" class="input-field" />
           </div>
-          <p class="text-[10px] text-slate-600 text-right pt-1">submeterph.com</p>
+          <p id="submeterError" class="error-text hidden">⚠️ Dapat mas mataas ang Present Reading sa Previous Reading.</p>
+
+          <div id="receiptCard" class="receipt-box">
+            <div class="receipt-header">
+              <div>
+                <p class="receipt-tag">SubmeterPH Official Receipt</p>
+                <p id="receiptTenant" class="receipt-tenant">Tenant / Room</p>
+              </div>
+              <span id="receiptDate" class="receipt-date"></span>
+            </div>
+            <div class="receipt-rows">
+              <div class="receipt-row"><span>Previous:</span><span id="receiptPrev">0 kWh</span></div>
+              <div class="receipt-row"><span>Present:</span><span id="receiptCurr">0 kWh</span></div>
+              <div class="receipt-row"><span>Konsumo:</span><strong id="receiptKwh">0 kWh</strong></div>
+              <div class="receipt-row"><span>Rate:</span><span id="receiptRate">₱15.59</span></div>
+            </div>
+            <div class="receipt-total-row">
+              <span class="total-label">TOTAL BABAYARAN:</span>
+              <span id="receiptTotal" class="total-amount">₱0.00</span>
+            </div>
+            <p class="receipt-footer">submeterph.com</p>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" onclick="copySubmeterBreakdown()" id="copyBtn" class="btn btn-primary">📋 Copy Text</button>
+            <button type="button" onclick="downloadReceiptImage()" id="downloadBtn" class="btn btn-emerald">🖼️ Save PNG</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Appliance -->
+      <section id="tabAppliance" class="section-stack hidden">
+        <div class="card section-stack">
+          <h2 class="section-title">2. Magkano ang Kuryente ng Gamit Mo?</h2>
+          <select id="appliancePreset" onchange="applyPreset()" class="input-field">
+            <option value="65|Electric Fan (Stand Fan)">Electric Fan - Stand Fan (~65W)</option>
+            <option value="450|1.0 HP Inverter Aircon">1.0 HP Inverter Aircon - Avg (~450W)</option>
+            <option value="900|1.0 HP Non-Inverter Aircon">1.0 HP Non-Inverter Aircon (~900W)</option>
+            <option value="680|1.5 HP Inverter Aircon">1.5 HP Inverter Aircon - Avg (~680W)</option>
+            <option value="120|Inverter Refrigerator">Inverter Refrigerator - Avg (~120W)</option>
+            <option value="300|Gaming PC / WFH Setup">Gaming PC / WFH Setup (~300W)</option>
+            <option value="65|Laptop + Monitor">Laptop + Monitor (~65W)</option>
+            <option value="100|LED Smart TV">LED Smart TV (~100W)</option>
+            <option value="1800|Induction Cooker">Induction Cooker (~1,800W)</option>
+            <option value="600|Rice Cooker">Rice Cooker (~600W)</option>
+            <option value="custom|Custom Appliance">-- Custom Watts --</option>
+          </select>
+
+          <div class="grid-2">
+            <input type="text" id="applianceName" value="Electric Fan (Stand Fan)" placeholder="Pangalan" class="input-field" />
+            <input type="number" id="applianceWatts" value="65" placeholder="Watts (W)" class="input-field" />
+            <input type="number" id="applianceHours" value="8" step="0.5" placeholder="Oras/day" class="input-field" />
+            <input type="number" id="applianceDays" value="30" placeholder="Araw/buwan" class="input-field" />
+          </div>
+
+          <button type="button" onclick="addAppliance()" class="btn btn-primary btn-full">+ Idagdag sa Listahan</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="copySubmeterBreakdown()" id="copyBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-lg text-sm transition shadow-sm">📋 Copy Text</button>
-          <button onclick="downloadReceiptImage()" id="downloadBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-sm">🖼️ Save PNG</button>
+        <div class="card section-stack">
+          <div class="list-header">
+            <h3 class="section-title">Estimated Gastos</h3>
+            <button type="button" onclick="clearAppliances()" class="btn-text-danger">I-clear Lahat</button>
+          </div>
+          <div class="summary-grid">
+            <div><p class="hint">Per Oras</p><p id="totalHourly" class="sum-val">₱0.00</p></div>
+            <div class="summary-mid"><p class="hint">Per Araw</p><p id="totalDaily" class="sum-val accent">₱0.00</p></div>
+            <div><p class="hint">Per Buwan</p><p id="totalMonthly" class="sum-val accent">₱0.00</p></div>
+          </div>
+          <div id="applianceList" class="appliance-list"></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="tabAppliance" class="hidden space-y-4">
-      <div class="bg-slate-900 p-5 rounded-xl shadow-md border border-slate-800 space-y-3">
-        <h2 class="text-lg font-bold text-white">Magkano ang Kuryente ng Gamit Mo?</h2>
-        <select id="appliancePreset" onchange="applyPreset()" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-amber-500">
-          <option value="65|Electric Fan (Stand Fan)">Electric Fan - Stand Fan (~65W)</option>
-          <option value="450|1.0 HP Inverter Aircon">1.0 HP Inverter Aircon - Avg (~450W)</option>
-          <option value="900|1.0 HP Non-Inverter Aircon">1.0 HP Non-Inverter Aircon (~900W)</option>
-          <option value="680|1.5 HP Inverter Aircon">1.5 HP Inverter Aircon - Avg (~680W)</option>
-          <option value="120|Inverter Refrigerator">Inverter Refrigerator - Avg (~120W)</option>
-          <option value="300|Gaming PC / WFH Setup">Gaming PC / WFH Setup (~300W)</option>
-          <option value="65|Laptop + Monitor">Laptop + Monitor (~65W)</option>
-          <option value="100|LED Smart TV">LED Smart TV (~100W)</option>
-          <option value="1800|Induction Cooker">Induction Cooker (~1,800W)</option>
-          <option value="600|Rice Cooker">Rice Cooker (~600W)</option>
-          <option value="custom|Custom Appliance">-- Custom Watts --</option>
-        </select>
-
-        <div class="grid grid-cols-2 gap-3">
-          <input type="text" id="applianceName" value="Electric Fan (Stand Fan)" placeholder="Pangalan" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-amber-500" />
-          <input type="number" id="applianceWatts" value="65" placeholder="Watts (W)" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-semibold text-white focus:outline-none focus:border-amber-500" />
-          <input type="number" id="applianceHours" value="8" step="0.5" placeholder="Oras/day" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-semibold text-white focus:outline-none focus:border-amber-500" />
-          <input type="number" id="applianceDays" value="30" placeholder="Araw/buwan" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-semibold text-white focus:outline-none focus:border-amber-500" />
+      <!-- How to Use -->
+      <article id="how-to-use" class="card section-stack guide-box">
+        <h2 class="section-title">📖 Paano Gamitin ang SubmeterPH?</h2>
+        <p><strong class="accent">1. Sub-meter Bill:</strong> I-check ang Rate per kWh sa itaas (o gamitin ang Auto-Compute). Ilagay ang Previous at Present Reading para makuha ang total kWh at resibo.</p>
+        <p><strong class="accent">2. Appliance Estimator:</strong> Lumipat sa Appliance Estimator tab, pumili ng gamit o ilagay ang Watts, at itakda ang oras ng paggamit bawat araw.</p>
+        <div class="formula-box">
+          <strong class="accent">Formula:</strong> Sub-meter = (Present − Previous) × Rate | Appliance = (Watts ÷ 1,000) × Oras × Rate
         </div>
+      </article>
+    </main>
 
-        <button onclick="addAppliance()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-lg transition shadow-sm">+ Idagdag sa Listahan</button>
-      </div>
-      <div class="bg-slate-900 p-5 rounded-xl shadow-md border border-slate-800">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="font-bold text-white">Estimated Gastos</h3>
-          <button onclick="clearAppliances()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">I-clear Lahat</button>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-center bg-slate-950 border border-slate-800 p-3 rounded-xl mb-4">
-          <div><p class="text-[11px] text-slate-400">Per Oras</p><p id="totalHourly" class="font-extrabold text-white">₱0.00</p></div>
-          <div class="border-x border-slate-800"><p class="text-[11px] text-slate-400">Per Araw</p><p id="totalDaily" class="font-extrabold text-amber-400">₱0.00</p></div>
-          <div><p class="text-[11px] text-slate-400">Per Buwan</p><p id="totalMonthly" class="font-extrabold text-amber-400">₱0.00</p></div>
-        </div>
-        <div id="applianceList" class="space-y-2 text-sm"></div>
-      </div>
-    </section>
-
-    <article id="how-to-use" class="bg-slate-900 p-5 rounded-xl shadow-md border border-slate-800 space-y-3 text-sm text-slate-300">
-      <h2 class="text-lg font-bold text-white">📖 Paano Gamitin ang SubmeterPH?</h2>
-      <p><strong class="text-amber-400">1. Sub-meter Bill:</strong> I-check ang Rate per kWh sa itaas (o gamitin ang Auto-Compute). Ilagay ang Previous at Present Reading para makuha ang total kWh at resibo.</p>
-      <p><strong class="text-amber-400">2. Appliance Estimator:</strong> Lumipat sa Appliance Estimator tab, pumili ng gamit o ilagay ang Watts, at itakda ang oras ng paggamit bawat araw.</p>
-      <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs text-slate-300">
-        <strong class="text-amber-400">Formula:</strong> Sub-meter = (Present − Previous) × Rate | Appliance = (Watts ÷ 1,000) × Oras × Rate
-      </div>
-    </article>
-  </main>
-
-  <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 text-xs py-6 mt-8">
-    <div class="max-w-3xl mx-auto px-4 text-center space-y-3">
-      <div class="flex justify-center gap-4 font-semibold text-slate-300">
-        <button onclick="openModal('about')" class="hover:text-amber-400 transition">About Us</button>
+    <footer class="app-footer">
+      <div class="footer-links">
+        <button type="button" onclick="openModal('about')">About Us</button>
         <span>•</span>
-        <button onclick="openModal('privacy')" class="hover:text-amber-400 transition">Privacy Policy</button>
+        <button type="button" onclick="openModal('privacy')">Privacy Policy</button>
         <span>•</span>
-        <button onclick="openModal('terms')" class="hover:text-amber-400 transition">Terms & Disclaimer</button>
+        <button type="button" onclick="openModal('terms')">Terms & Disclaimer</button>
       </div>
       <p>© 2026 SubmeterPH (submeterph.com). Independent calculator tool—hindi konektado o ineendorso ng Meralco o anumang utility provider.</p>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
-  <div id="policyModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 max-w-lg w-full rounded-2xl p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <h3 id="modalTitle" class="text-lg font-bold text-white">Title</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl font-bold">×</button>
+  <!-- Modal -->
+  <div id="policyModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="section-title">Title</h3>
+        <button type="button" onclick="closeModal()" class="modal-close">×</button>
       </div>
-      <div id="modalBody" class="text-sm text-slate-300 space-y-3 max-h-80 overflow-y-auto"></div>
-      <button onclick="closeModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-lg text-sm transition">Isara</button>
+      <div id="modalBody" class="modal-body"></div>
+      <button type="button" onclick="closeModal()" class="btn btn-primary btn-full">Isara</button>
     </div>
   </div>
 
