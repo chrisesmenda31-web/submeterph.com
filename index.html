@@ -7,7 +7,6 @@
   <meta name="description" content="Libreng Sub-meter Electricity Bill Calculator at Appliance Kuryente Estimator sa Pilipinas." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7imqE8L3RleHQ+PC9zdmc+">
   <link rel="stylesheet" href="style.css" />
-  <script src="https://cloudflare.com" defer></script>
 </head>
 <body>
 
@@ -68,7 +67,7 @@
           <div id="receiptCard" class="receipt-box">
             <div class="receipt-header">
               <div>
-                <p class="receipt-tag">SubmeterPH Official Receipt</p>
+                <p class="receipt-tag">SubmeterPH Bill Summary</p>
                 <p id="receiptTenant" class="receipt-tenant">Tenant / Room</p>
               </div>
               <span id="receiptDate" class="receipt-date"></span>
@@ -83,7 +82,7 @@
               <span class="total-label">TOTAL BABAYARAN:</span>
               <span id="receiptTotal" class="total-amount">₱0.00</span>
             </div>
-            <p class="receipt-footer">submeterph.com</p>
+            <p class="receipt-footer">SubmeterPH Calculator</p>
           </div>
 
           <div class="grid-2">
@@ -92,7 +91,6 @@
           </div>
         </div>
       </section>
-
       <!-- Tab 2: Appliance -->
       <section id="tabAppliance" class="section-stack hidden">
         <div class="card section-stack">
@@ -134,44 +132,60 @@
           <div id="applianceList" class="appliance-list"></div>
         </div>
       </section>
-
       <!-- How to Use -->
       <article id="how-to-use" class="card section-stack guide-box">
         <h2 class="section-title">📖 Paano Gamitin ang SubmeterPH?</h2>
-        <p><strong class="accent">1. Sub-meter Bill:</strong> I-check ang Rate per kWh sa itaas (o gamitin ang Auto-Compute). Ilagay ang Previous at Present Reading para makuha ang total kWh at resibo.</p>
+        <p><strong class="accent">1. Sub-meter Bill:</strong> I-check ang Rate per kWh sa itaas (o gamitin ang Auto-Compute). Ilagay ang Previous at Present Reading para makuha ang total kWh at bill summary.</p>
         <p><strong class="accent">2. Appliance Estimator:</strong> Lumipat sa Appliance Estimator tab, pumili ng gamit o ilagay ang Watts, at itakda ang oras ng paggamit bawat araw.</p>
         <div class="formula-box">
           <strong class="accent">Formula:</strong> Sub-meter = (Present − Previous) × Rate | Appliance = (Watts ÷ 1,000) × Oras × Rate
         </div>
       </article>
+
+      <!-- FAQ Section -->
+      <article class="card section-stack guide-box">
+        <h2 class="section-title">❓ Mga Madalas Itanong (FAQ)</h2>
+        
+        <div>
+          <p><strong class="accent">Paano malalaman ang tamang Rate per kWh sa Meralco bill?</strong></p>
+          <p>Kunin ang <strong>Total Amount Due</strong> sa iyong main electric bill at i-divide ito sa <strong>Total kWh Consumption</strong> para sa buwang iyon. Maaari mo ring gamitin ang <em>Auto-Compute</em> button sa itaas para awtomatikong makuha ang rate.</p>
+        </div>
+
+        <div>
+          <p><strong class="accent">Bakit minsan ay hindi tugma ang total ng sub-meter sa main meter?</strong></p>
+          <p>Ang mga sub-meter ay ginagamit bilang gabay sa paghahati ng konsumo sa mga apartment o boarding house. Maaaring magkaroon ng bahagyang pagkakaiba dahil sa line loss, calibration ng sub-meter, o mga common area appliances (tulad ng ilaw sa hallway o water pump) na nakakabit sa main meter.</p>
+        </div>
+
+        <div>
+          <p><strong class="accent">Magkano ang karaniwang konsumo ng mga appliances sa bahay?</strong></p>
+          <p>• <strong>Electric Fan (50W–75W):</strong> Halos ₱0.78 – ₱1.17 bawat oras<br>
+             • <strong>Inverter Refrigerator (80W–120W):</strong> Tuloy-tuloy pero nag-a-auto off ang compressor<br>
+             • <strong>1.0 HP Non-Inverter Aircon (850W–1,000W):</strong> Halos ₱13.25 – ₱15.59 bawat oras<br>
+             • <strong>LED TV (50W–100W):</strong> Halos ₱0.78 – ₱1.56 bawat oras</p>
+        </div>
+
+        <div>
+          <p><strong class="accent">Paano makakatipid sa kuryente ang mga nangungupahan?</strong></p>
+          <p>Bunutin sa saksakan ang mga charger at appliances na hindi ginagamit upang maiwasan ang <em>phantom load</em>. Linisin din ang filter ng aircon kada dalawang linggo at i-set ang thermostat sa 24°C–25°C.</p>
+        </div>
+      </article>
     </main>
 
     <footer class="app-footer">
-  <div class="footer-links">
-    <a href="/about.html">About Us</a>
-    <span>•</span>
-    <a href="/contact.html">Contact Us</a>
-    <span>•</span>
-    <a href="/privacy-policy.html">Privacy Policy</a>
-    <span>•</span>
-    <a href="/terms.html">Terms & Disclaimer</a>
-  </div>
-  <p>© 2026 SubmeterPH. Independent calculator tool—hindi konektado o ineendorso ng Meralco o anumang utility provider.</p>
-</footer>
-  </div>
-
-  <!-- Modal -->
-  <div id="policyModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="modalTitle" class="section-title">Title</h3>
-        <button type="button" onclick="closeModal()" class="modal-close">×</button>
+      <div class="footer-links">
+        <a href="/about.html" style="color: #cbd5e1; text-decoration: none;">About Us</a>
+        <span>•</span>
+        <a href="/contact.html" style="color: #cbd5e1; text-decoration: none;">Contact Us</a>
+        <span>•</span>
+        <a href="/privacy-policy.html" style="color: #cbd5e1; text-decoration: none;">Privacy Policy</a>
+        <span>•</span>
+        <a href="/terms.html" style="color: #cbd5e1; text-decoration: none;">Terms & Disclaimer</a>
       </div>
-      <div id="modalBody" class="modal-body"></div>
-      <button type="button" onclick="closeModal()" class="btn btn-primary btn-full">Isara</button>
-    </div>
+      <p>© 2026 SubmeterPH. Independent calculator tool—hindi konektado o ineendorso ng Meralco o anumang utility provider.</p>
+    </footer>
   </div>
 
+  <script src="https://cloudflare.com"></script>
   <script src="app.js"></script>
 </body>
 </html>
