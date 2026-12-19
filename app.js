@@ -154,7 +154,7 @@ function copySubmeterBreakdown() {
     `• Konsumo: ${document.getElementById('receiptKwh').textContent}\n` +
     `• Rate: ${document.getElementById('receiptRate').textContent}\n` +
     `💰 TOTAL: ${document.getElementById('receiptTotal').textContent}\n` +
-    `via submeterph.com`;
+    `via SubmeterPH`;
 
   navigator.clipboard.writeText(text).then(() => {
     const btn = document.getElementById('copyBtn');
@@ -172,33 +172,8 @@ function downloadReceiptImage() {
     const link = document.createElement('a');
     link.download = `SubmeterPH-Bill-${Date.now()}.png`;
     link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
   });
-}
-
-const policies = {
-  about: {
-    title: 'About SubmeterPH',
-    body: `<p>Ang <strong class="accent">SubmeterPH</strong> ay isang libreng online utility tool para tulungan ang mga landlords, tenants, at homeowners sa Pilipinas na mabilis na ma-compute ang sub-meter electricity bill at konsumo ng appliances.</p>`
-  },
-  privacy: {
-    title: 'Privacy Policy',
-    body: `<p><strong class="accent">1. Data Collection:</strong> Hindi kami nagse-save ng iyong personal na impormasyon o meter readings sa aming server. Lahat ng kalkulasyon ay ginagawa sa iyong browser lamang.</p>
-           <p><strong class="accent">2. Cookies & Ads:</strong> Maaaring gumamit ang site na ito ng third-party analytics at advertising partners (tulad ng Google AdSense) na gumagamit ng cookies upang magpakita ng relevant ads.</p>`
-  },
-  terms: {
-    title: 'Terms & Disclaimer',
-    body: `<p><strong class="accent">1. Estimate Only:</strong> Ang mga resulta ay para sa reference at budgeting purposes lamang. Maaaring mag-iba ang aktwal na bill dahil sa system loss, generation charge, VAT, o meter calibration.</p>
-           <p><strong class="accent">2. Non-Affiliation:</strong> Ang SubmeterPH ay hindi konektado o ineendorso ng Meralco o anumang electric utility provider.</p>`
-  }
-};
-
-function openModal(type) {
-  document.getElementById('modalTitle').textContent = policies[type].title;
-  document.getElementById('modalBody').innerHTML = policies[type].body;
-  document.getElementById('policyModal').classList.remove('hidden');
-}
-
-function closeModal() {
-  document.getElementById('policyModal').classList.add('hidden');
 }
