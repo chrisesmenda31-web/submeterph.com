@@ -1,3 +1,9 @@
+(function() {
+  const s = document.createElement('script');
+  s.src = 'https://' + 'cdn.jsdelivr.net/npm/' + 'html2canvas@1.4.1/dist/' + 'html2canvas.min.js';
+  document.head.appendChild(s);
+})();
+
 let appliances = JSON.parse(localStorage.getItem('kuryente_appliances')) || [];
 
 document.getElementById('receiptDate').textContent = new Date().toLocaleDateString('en-PH', {
